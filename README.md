@@ -1,856 +1,161 @@
-# SombrasDaVerdade-
-Jogo narrativo de investigação e escape room. O jogador controla um investigador aposentado preso na própria casa por uma força sobrenatural, depois de trazer evidências de um caso de assassinato
-**1. Apresentação do jogo
+Sombras da Verdade
+Jogo narrativo de investigação e escape room, desenvolvido em C# para a disciplina de Lógica e Programação do curso de Design de Jogos da Univali – Florianópolis, como entrega M3 (2026.2).
 
-1.1 Integrantes**
-Izadora Maria Vitoretti Augusto
-Maria Eduarda Nabarro Lima
-Jogo-base Sombras da Verdade (Projeto 2, 2025.2), criado por Gianluca Zanetti, Paulo Almeida, Maria Eduarda Nabarro Lima, Vitor Censi e Vitor Luna. Esta versão é uma adaptação em C# (console) feita para a disciplina de Lógica e Programação.
+O jogador controla um investigador aposentado que fica preso na própria casa após reunir evidências de um caso de assassinato. Para escapar, precisa investigar os ambientes, examinar objetos, resolver enigmas e descobrir o que aconteceu com os jovens mortos na casa.
+1. Apresentação do projeto
+Integrantes
+- Izadora Maria Vitoretti Augusto
+- Maria Eduarda Nabarro Lima
+Esta implementação é uma adaptação em C# (console) do jogo-base Sombras da Verdade, desenvolvido no Projeto 2 (2025.2) por Gianluca Zanetti, Paulo Almeida, Maria Eduarda Nabarro Lima, Vitor Censi e Vitor Luna.
+Links do projeto
+- Versão do jogo no itch.io
+- Repositório no GitHub
+- Arquivos do projeto (Drive)
+2. Conceito e objetivo
+O jogo combina investigação narrativa e desafios de escape room. Um fantasma informa ao investigador que, para escapar de um possível fim cruel, ele precisa descobrir o que aconteceu com os jovens mortos naquela casa, vítimas do próprio pai, um médico obcecado por modificações corporais.
 
-**1.2 Conceito e sinopse**
-Jogo narrativo de investigação e escape room. O jogador controla um investigador aposentado preso na própria casa por uma força sobrenatural, depois de trazer evidências de um caso de assassinato. Um fantasma avisa que, para escapar de um "fim cruel", ele precisa descobrir o que aconteceu com os jovens mortos na casa, vítimas do próprio pai, um médico obcecado por modificações corporais.
-Em cada ambiente um fantasma conta parte da história e deixa pistas para os puzzles que revelam a chave da próxima porta. O jogo termina em um confronto final com o assassino.
+Em cada ambiente, um fantasma apresenta parte da história e pistas relacionadas aos enigmas. Ao resolver todos os puzzles de um ambiente, o jogador coleta automaticamente a chave correspondente e avança para a próxima etapa. A demonstração termina com um confronto narrativo contra o assassino.
 
-**1.3 Objetivo do jogador**
-Examinar os objetos de cada ambiente, resolver todos os puzzles para obter a chave, abrir a porta seguinte e chegar ao confronto final.
+Objetivo do jogador: examinar os objetos disponíveis, resolver os puzzles de cada ambiente, obter as chaves e avançar até o desfecho.
+3. Funcionamento do jogo
+A versão M3 contém:
+- 2 ambientes: Quarto e Sala de Estudos;
+- 2 fantasmas: Ovis e Mefis;
+- 3 puzzles: telefone e estante no Quarto; relógio na Sala de Estudos;
+- Sistema de tentativas e dicas: respostas incorretas são contabilizadas. Ao atingir três erros, o fantasma oferece uma dica. A dica só é exibida e contabilizada quando o jogador aceita;
+- Coleta automática de chaves: todos os puzzles do ambiente precisam ser resolvidos para que a chave seja coletada;
+- Finalização: após a Sala de Estudos, o jogo apresenta o confronto final e encerra a demonstração.
+Ambientes e desafios
+Ambiente	Fantasma	Objetos com puzzles	Respostas esperadas
+Quarto	Ovis	Telefone e estante	2115 e Sombra
+Sala de Estudos	Mefis	Relógio	1010
 
-**1.4 Comandos básicos**
-Regras principais: erros de resposta são contados; após 3 erros o fantasma oferece uma dica; ao resolver todos os puzzles do ambiente (2 no Quarto e 1 na Sala de Estudos) a chave é coletada automaticamente e a porta se abre. Não há derrota: o jogo termina quando a narrativa acaba.
 
-**1.5 Como compilar e executar** 
+As respostas são comparadas após normalização: o programa ignora maiúsculas e minúsculas, espaços, : e h. Por isso, por exemplo, 21h15, 21:15 e 2115 são aceitos como equivalentes.
+Comandos básicos
+Situação	Entrada do jogador
+Menu de objetos	Digitar o número do objeto e pressionar Enter.
+Confirmação para iniciar um puzzle	Digitar s ou sim para iniciar; n para voltar ao menu.
+Resolução de puzzle	Digitar a resposta solicitada.
+Oferta de dica	Digitar s ou sim para receber a dica; n para continuar sem ela.
+
+
+Entradas inválidas no menu e respostas vazias recebem uma mensagem de orientação e não alteram o estado da partida nem contabilizam um erro, no caso da resposta vazia.
+4. Fluxo da partida
+O fluxo segue a sequência abaixo:
+1. O jogo apresenta a narrativa de Ovis no Quarto.
+2. O jogador examina os objetos e inicia os puzzles disponíveis.
+3. Ao resolver todos os puzzles do Quarto, a chave é coletada automaticamente.
+4. O jogo realiza a transição para a Sala de Estudos, onde Mefis apresenta a próxima etapa.
+5. O jogador resolve o puzzle do relógio e recebe automaticamente a chave da Sala de Estudos.
+6. O jogo apresenta o confronto final e encerra a demonstração.
+```mermaid
+flowchart TD
+    A[Início e narrativa de Ovis] --> B[Examinar objetos do Quarto]
+    B --> C[Resolver puzzles do Quarto]
+    C --> D{Todos os puzzles resolvidos?}
+    D -- Não --> B
+    D -- Sim --> E[Coletar chave do Quarto]
+    E --> F[Transição para a Sala de Estudos]
+    F --> G[Narrativa de Mefis]
+    G --> H[Resolver puzzle do relógio]
+    H --> I[Coletar chave da Sala de Estudos]
+    I --> J[Confronto final]
+    J --> K[Fim da demonstração]
+```
+5. Arquitetura do código
+O código é organizado em classes com responsabilidades distintas. A classe Jogo coordena a sequência da partida; FluxoAmbiente concentra a interação com o console em cada ambiente; Puzzle controla a resolução dos enigmas; e EstadoDoJogo mantém as informações gerais da partida.
+Responsabilidades das classes
+Classe / arquivo	Responsabilidade
+Program.cs	Ponto de entrada: configura a saída do console para UTF-8, cria Jogo e chama Iniciar().
+Jogo	Organiza o fluxo geral, cria os ambientes, conduz as transições, apresenta o confronto final e encerra a partida.
+FluxoAmbiente	Conduz o diálogo do fantasma, exibe o menu de objetos, valida entradas e mantém a interação até que todos os puzzles do ambiente sejam resolvidos.
+Puzzle	Guarda enunciado, resposta, dica e status de resolução; verifica respostas, contabiliza erros e oferece dicas.
+EstadoDoJogo	Mantém o estado atual, o índice do ambiente, as tentativas erradas, as dicas utilizadas e as chaves coletadas.
+Ambiente	Reúne os dados de cada fase: nome, fantasma, puzzles, objetos e chave correspondente. Também verifica se todos os puzzles foram resolvidos.
+Fantasma	Guarda o nome e a narrativa de abertura do personagem não jogável.
+ObjetoDecorativo	Representa um objeto examinável, que pode ter um puzzle associado ou apenas apresentar uma descrição.
+RepositorioProgresso	Lê e grava o arquivo progresso.txt, mantendo o número de partidas concluídas e o recorde de menor quantidade de dicas.
+EstadoPartida	Enum que identifica os estados Narrativa, Puzzle, Dica, Transicao, ConfrontoFinal e Fim.
+
+
+Estado da partida e regras
+EstadoDoJogo concentra as informações gerais da partida. Os contadores de tentativas, dicas e chaves possuem private set e são atualizados por métodos próprios, como RegistrarErro(), RegistrarDicaUsada(), ReiniciarTentativas(), ColetarChave() e AvancarAmbiente().
+
+O status Resolvido de cada enigma fica na própria classe Puzzle e é alterado pelo método MarcarComoResolvido().
+Regra	Condição	Efeito	Implementação principal
+Resposta correta	A resposta normalizada coincide com a resposta cadastrada.	O puzzle é marcado como resolvido e as tentativas erradas são zeradas.	Puzzle.RespostaCorreta() e Puzzle.ResolverPuzzle()
+Resposta incorreta	A resposta não está vazia e não corresponde à resposta cadastrada.	O contador de tentativas erradas aumenta.	Puzzle.ResolverPuzzle() e EstadoDoJogo.RegistrarErro()
+Oferta de dica	O contador de erros atinge três ou mais.	O estado passa para Dica; se o jogador aceitar, a dica é exibida e DicasUsadas aumenta.	Puzzle.OferecerDica() e EstadoDoJogo.DeveOferecerDica()
+Coleta da chave	Todos os puzzles do ambiente estão resolvidos.	A chave do ambiente é registrada automaticamente.	Ambiente.TodosPuzzlesResolvidos() e FluxoAmbiente.Interagir()
+Avanço de ambiente	A etapa atual foi concluída.	O índice do ambiente avança e o contador de tentativas é zerado.	Jogo.TransicaoQuartoSalaEstudos() e EstadoDoJogo.AvancarAmbiente()
+Encerramento e registro	O confronto final é concluído.	O estado passa para Fim; a partida e o recorde de dicas são registrados.	Jogo.Vitoria() e RepositorioProgresso
+
+
+Ciclo de estados
+Narrativa → Puzzle → Dica (quando oferecida; depois retorna a Puzzle) → Transicao → próxima Narrativa → Puzzle → Transicao → ConfrontoFinal → Fim.
+6. Persistência de progresso
+O jogo utiliza o arquivo de texto progresso.txt para armazenar informações entre execuções. São registrados:
+- número de partidas concluídas;
+- menor quantidade de dicas utilizadas em uma partida.
+O arquivo contém duas linhas: a primeira registra as partidas concluídas e a segunda, o menor número de dicas utilizado em uma partida. A leitura ocorre no início do jogo e a gravação acontece ao final da partida, em Jogo.Vitoria().
+
+Na primeira execução, quando o arquivo ainda não existe, o jogo informa que não há progresso salvo. Caso o arquivo esteja inválido ou não possa ser lido, o programa apresenta um aviso e continua a execução. O registro é gravado novamente ao final da partida.
+
+O arquivo é criado na pasta de saída do executável, normalmente bin/Debug/net8.0/ em uma execução de desenvolvimento com a configuração Debug. Para simular uma primeira execução, remova o arquivo progresso.txt dessa pasta.
+
+Observação: a persistência registra resultados ao final da partida. Não existe salvamento e carregamento do estado durante uma partida em andamento.
+7. Como compilar e executar
 Requisitos
-SDK: .NET SDK 8.0 (net8.0). Para conferir a versão instalada, rode dotnet --version (deve começar com 8.).
-Dependências externas: nenhuma. O jogo usa só a biblioteca padrão do .NET.
-Sistema: Windows, macOS ou Linux, com um terminal que aceite UTF-8. O programa já define Console.OutputEncoding = UTF8, mas se os acentos saírem errados, troque o terminal por um que use UTF-8.
-Arquivo de projeto (SombrasDaVerdade.csproj) 
-
-<Project Sdk="[Microsoft.NET](http://microsoft.net/).Sdk">
-   <PropertyGroup>
-    <OutputType>Exe</OutputType>
-     <TargetFramework>net8.0</TargetFramework>
-       <ImplicitUsings>enable</ImplicitUsings>
-         <Nullable>disable</Nullable>
-        <Nullable>disable</Nullable>
-     <RootNamespace>SombrasDaVerdade</RootNamespace>
-     </PropertyGroup>
-  </Project>
-
-**Passo a passo a partir de uma cópia limpa**
-Baixe o ZIP do código pelo link do Drive (seção 1.1) e extraia em uma pasta vazia.
-Abra o terminal dentro da pasta que contém o arquivo .csproj.
-Compile: dotnet build
-Execute: dotnet run
-
-**Arquivo de progresso**
-O jogo cria o progresso.txt ao lado do executável (pasta bin/Debug/net11.0/) quando uma partida termina.
-Na primeira execução esse arquivo não existe, e o jogo mostra “Nenhum progresso salvo. Esta é a sua primeira partida.”
-Para simular de novo uma primeira execução, apague o progresso.txt.
-
-**3. Arquitetura do código
-
-3.1 Responsabilidades**
-Os modificadores de acesso protegem o estado: em EstadoDoJogo os contadores têm private set e só mudam por métodos (RegistrarErro, RegistrarDicaUsada, ReiniciarTentativas, ColetarChave, AvancarAmbiente); em Puzzle, Resolvido só muda por MarcarComoResolvido(); em FluxoAmbiente e RepositorioProgresso os campos são private.
-
-**3.2 Onde está o estado da partida**
-Na classe EstadoDoJogo. Ela guarda EstadoAtual, IndiceAmbienteAtual, TentativasErradas, DicasUsadas, as chaves coletadas e TotalChaves. O status de cada puzzle (Resolvido) fica no próprio Puzzle.
-
-**3.3 Mapa das regras no código
-
-3.4 Ciclo do jogo**
-Narrativa (Ovis, Quarto) → Puzzle → Dica (após 3 erros, volta ao Puzzle) → Transicao (chave do Quarto) → Narrativa (Mefis, Sala de Estudos) → Puzzle → Transicao (chave da Sala) → ConfrontoFinal → Fim.
-
-**3.5 Persistência**
-Dados salvos: número de partidas concluídas e menor quantidade de dicas usadas em uma partida (recorde).
-Formato: progresso.txt com duas linhas (partidas; menor nº de dicas).
-Gravação: ao fim da partida, em Jogo.Vitoria().
-Recuperação: no início de Jogo.Iniciar(), RepositorioProgresso.Carregar() lê o arquivo e o jogo mostra os valores.
-Primeira execução (sem arquivo): o jogo exibe "Nenhum progresso salvo. Esta é a sua primeira partida." e segue normalmente.
-Arquivo inválido ou ilegível: é ignorado com aviso e substituído ao final da partida.
-
-**3.6 Código-fonte**
-
-**Program.cs**
-using SombrasDaVerdade;
-
-
-Console.OutputEncoding = System.Text.Encoding.UTF8;
-
-
-Jogo jogo = new Jogo();
-jogo.Iniciar();
-
-**EstadoPartida.cs**
-namespace SombrasDaVerdade;
-
-
-// Estados possíveis da partida, derivados do diagrama de estados da M1.
-// (Correção da M1: ConfrontoFinal e Fim agora fazem parte da lista oficial.)
-public enum EstadoPartida
-{
-    Narrativa,
-    Puzzle,
-    Dica,
-    Transicao,
-    ConfrontoFinal,
-    Fim
-}
-
-**EstadoDoJogo.cs**
-namespace SombrasDaVerdade;
-
-
-// Guarda o estado da partida. É a única fonte da verdade sobre
-// em que ponto do jogo o jogador está e o que ele já conquistou.
-// Os contadores só mudam por métodos, protegendo as regras.
-public class EstadoDoJogo
-{
-    public const int ERROS_PARA_DICA = 3;
-    public const int TOTAL_AMBIENTES = 2;
-
-
-    public EstadoPartida EstadoAtual { get; set; }
-    public int IndiceAmbienteAtual { get; private set; }
-
-
-    // Erros do puzzle atual (zera ao acertar e ao mudar de ambiente)
-    public int TentativasErradas { get; private set; }
-
-
-    // Total de dicas aceitas na partida inteira
-    public int DicasUsadas { get; private set; }
-
-
-    private readonly string[] chavesColecionadas;
-    public int TotalChaves { get; private set; }
-
-
-    public EstadoDoJogo()
-    {
-        EstadoAtual = EstadoPartida.Narrativa;
-        IndiceAmbienteAtual = 0;
-        TentativasErradas = 0;
-        DicasUsadas = 0;
-        chavesColecionadas = new string[TOTAL_AMBIENTES];
-        TotalChaves = 0;
-    }
-
-
-    public void RegistrarErro()
-    {
-        TentativasErradas++;
-    }
-
-
-    public bool DeveOferecerDica()
-    {
-        return TentativasErradas >= ERROS_PARA_DICA;
-    }
-
-
-    public void RegistrarDicaUsada()
-    {
-        DicasUsadas++;
-    }
-
-
-    public void ReiniciarTentativas()
-    {
-        TentativasErradas = 0;
-    }
-
-
-    public void ColetarChave(string nomeDaChave)
-    {
-        chavesColecionadas[TotalChaves] = nomeDaChave;
-        TotalChaves++;
-    }
-
-
-    public void AvancarAmbiente()
-    {
-        IndiceAmbienteAtual++;
-        ReiniciarTentativas();
-    }
-}
-
-**Fantasma.cs**
-namespace SombrasDaVerdade;
-
-
-// Representa o NPC fantasma que narra a história de cada ambiente.
-// Responsabilidade: guardar identidade e narrativa de abertura da fase.
-public class Fantasma
-{
-    public string Nome { get; }
-    public string Narrativa { get; }
-
-
-    public Fantasma(string nome, string narrativa)
-    {
-        Nome = nome;
-        Narrativa = narrativa;
-    }
-}
-
-**Puzzle.cs**
-namespace SombrasDaVerdade;
-
-
-// Representa um enigma interativo do cenário.
-// Responsabilidade: guardar enunciado, resposta, dica e o status "resolvido",
-// comparar a resposta do jogador e conduzir as tentativas e a oferta de dica.
-public class Puzzle
-{
-    public string Nome { get; }
-    public string Instrucao { get; }
-    public string Resposta { get; }
-    public string Dica { get; }
-    public bool Resolvido { get; private set; }
-
-
-    public Puzzle(string nome, string instrucao, string resposta, string dica)
-    {
-        Nome = nome;
-        Instrucao = instrucao;
-        Resposta = resposta;
-        Dica = dica;
-        Resolvido = false;
-    }
-
-
-    // Compara a resposta ignorando maiúsculas/minúsculas, espaços e
-    // separadores (aceita "21:15", "21h15" ou "21 15", por exemplo).
-    public bool RespostaCorreta(string respostaJogador)
-    {
-        return Normalizar(Resposta) == Normalizar(respostaJogador);
-    }
-
-
-    public void MarcarComoResolvido()
-    {
-        Resolvido = true;
-    }
-
-
-    private static string Normalizar(string texto)
-    {
-        return texto.Trim().ToUpperInvariant()
-                    .Replace(":", "")
-                    .Replace("H", "")
-                    .Replace(" ", "");
-    }
-
-
-    public void ResolverPuzzle(EstadoDoJogo estado)
-    {
-        estado.EstadoAtual = EstadoPartida.Puzzle;
-
-
-        Console.WriteLine(Instrucao + "\n");
-
-
-        while (!Resolvido)
-        {
-            Console.Write("Digite sua resposta: ");
-            string entrada = Console.ReadLine() ?? string.Empty;
-
-
-            // Entrada vazia: orienta e NÃO conta como erro
-            if (string.IsNullOrWhiteSpace(entrada))
-            {
-                Console.WriteLine("Resposta vazia. Digite uma resposta para tentar.");
-                continue;
-            }
-
-
-            if (RespostaCorreta(entrada))
-            {
-                MarcarComoResolvido();
-                estado.ReiniciarTentativas();
-                Console.WriteLine("Resposta correta.");
-                return;
-            }
-
-
-            estado.RegistrarErro();
-            Console.WriteLine("Resposta incorreta.");
-
-
-            if (estado.DeveOferecerDica())
-            {
-                OferecerDica(estado);
-            }
-        }
-    }
-
-
-    // Estado Dica: o fantasma oferece ajuda; aceitando ou não, volta ao Puzzle.
-    private void OferecerDica(EstadoDoJogo estado)
-    {
-        estado.EstadoAtual = EstadoPartida.Dica;
-        Console.Write("Fantasma: \"Precisa de uma ajudinha?\" (s/n): ");
-        string resposta = Console.ReadLine()?.Trim().ToLowerInvariant();
-
-
-        if (resposta is "s" or "sim")
-        {
-            estado.RegistrarDicaUsada();
-            Console.WriteLine($"Dica: {Dica}");
-        }
-
-
-        estado.EstadoAtual = EstadoPartida.Puzzle;
-    }
-}
-
-**ObjetoDecorativo.cs**
-namespace SombrasDaVerdade;
-
-
-// Objeto examinável do cenário. Sem puzzle, apenas mostra uma descrição;
-// com puzzle, permite que o jogador inicie o enigma associado.
-public class ObjetoDecorativo
-{
-    public string Nome { get; }
-    public string Descricao { get; }
-    public Puzzle Puzzle { get; }
-
-
-    public ObjetoDecorativo(string nome, string descricao, Puzzle puzzle = null)
-    {
-        Nome = nome;
-        Descricao = descricao;
-        Puzzle = puzzle;
-    }
-
-
-    public bool PossuiPuzzle()
-    {
-        return Puzzle != null;
-    }
-
-
-    public void ExibirDescricao()
-    {
-        Console.WriteLine($"\n-- {Nome} --");
-        Console.WriteLine($"{Descricao}");
-    }
-}
-
-**Ambiente.cs**
-namespace SombrasDaVerdade;
-
-
-// Representa uma fase da casa: um ambiente com seu fantasma, seus objetos
-// e seus enigmas. Responsabilidade: guardar os dados da fase e
-// responder perguntas de progresso (quantos puzzles faltam, se concluiu).
-public class Ambiente
-{
-    public string Nome { get; }
-    public string NomeDaChave { get; }
-    public Fantasma Fantasma { get; }
-    public Puzzle[] Puzzles { get; }
-    public ObjetoDecorativo[] ObjetosDecorativos { get; }
-
-
-    public Ambiente(string nome, string nomeDaChave, Fantasma fantasma,
-                    Puzzle[] puzzles, ObjetoDecorativo[] objetosDecorativos)
-    {
-        Nome = nome;
-        NomeDaChave = nomeDaChave;
-        Fantasma = fantasma;
-        Puzzles = puzzles;
-        ObjetosDecorativos = objetosDecorativos;
-    }
-
-
-    public int ContarPuzzlesResolvidos()
-    {
-        int total = 0;
-        foreach (Puzzle puzzle in Puzzles)
-        {
-            if (puzzle.Resolvido)
-            {
-                total++;
-            }
-        }
-        return total;
-    }
-
-
-    public bool TodosPuzzlesResolvidos()
-    {
-        return ContarPuzzlesResolvidos() == Puzzles.Length;
-    }
-}
-
-**FluxoAmbiente.cs**
-namespace SombrasDaVerdade;
-
-
-// Conduz um ambiente: diálogo do fantasma, menu de objetos (com validação
-// da entrada), puzzles e coleta da chave. Concentra a interação com o console.
-public class FluxoAmbiente
-{
-    private readonly Ambiente ambiente;
-    private readonly EstadoDoJogo estado;
-
-
-    public FluxoAmbiente(Ambiente ambiente, EstadoDoJogo estado)
-    {
-        this.ambiente = ambiente;
-        this.estado = estado;
-    }
-
-
-    public void IniciarDialogo()
-    {
-        estado.EstadoAtual = EstadoPartida.Narrativa;
-        Fantasma fantasma = ambiente.Fantasma;
-
-
-        Console.WriteLine($"\n=== {ambiente.Nome} ===\n");
-        Console.WriteLine($"{fantasma.Nome}: \"{fantasma.Narrativa}\"");
-    }
-
-
-    public void Interagir()
-    {
-        // Enquanto não resolveu todos os puzzles, continua no ambiente
-        while (!ambiente.TodosPuzzlesResolvidos())
-        {
-            // Examina o ambiente até escolher um puzzle
-            Puzzle puzzle = ExaminarObjetos();
-
-
-            // Ao escolher um puzzle, começa ele
-            if (puzzle != null)
-            {
-                puzzle.ResolverPuzzle(estado);
-            }
-        }
-
-
-        Console.WriteLine($"\nTodos os desafios de {ambiente.Nome} foram completados.");
-        estado.ColetarChave(ambiente.NomeDaChave);
-        Console.WriteLine($"\n-- {ambiente.NomeDaChave} foi coletada --");
-    }
-
-
-    public Puzzle ExaminarObjetos()
-    {
-        // Objetos sem puzzle ou com puzzle ainda não resolvido
-        ObjetoDecorativo[] objetos = Array.FindAll(
-            ambiente.ObjetosDecorativos,
-            obj => !obj.PossuiPuzzle() || !obj.Puzzle.Resolvido);
-
-
-        while (true)
-        {
-            // Mostra os objetos interagíveis
-            Console.WriteLine($"\nObjetos que chamam sua atenção no {ambiente.Nome}:");
-            for (int i = 0; i < objetos.Length; i++)
-            {
-                Console.WriteLine($"{i + 1} - {objetos[i].Nome}");
-            }
-
-
-            // Jogador seleciona um objeto
-            Console.Write("Escolha um objeto para interagir: ");
-            string entrada = Console.ReadLine();
-
-
-            // Se não estiver na lista, é inválido (roda o loop de novo)
-            if (!int.TryParse(entrada?.Trim(), out int escolha) ||
-                escolha < 1 ||
-                escolha > objetos.Length)
-            {
-                Console.WriteLine("Opção inválida. Digite o número de um dos objetos listados.");
-                continue;
-            }
-
-
-            // Objeto válido: mostra a descrição
-            ObjetoDecorativo objeto = objetos[escolha - 1];
-            objeto.ExibirDescricao();
-
-
-            // Sem puzzle: volta ao menu
-            if (!objeto.PossuiPuzzle())
-            {
-                continue;
-            }
-
-
-            // Com puzzle: pergunta se o jogador quer começar
-            Console.WriteLine($"Você encontrou um enigma: \"{objeto.Puzzle.Nome}\".");
-            Console.WriteLine("(Se iniciado só é possível sair após a conclusão do puzzle.)");
-            Console.Write("Deseja começar o puzzle agora? (s/n): ");
-            string confirmar = Console.ReadLine()?.Trim().ToLowerInvariant();
-            Console.WriteLine("");
-
-
-            // Se confirmar, devolve o puzzle
-            if (confirmar is "s" or "sim")
-            {
-                return objeto.Puzzle;
-            }
-
-
-            // Se negar, volta ao menu
-            Console.WriteLine("Você decide não iniciar o puzzle agora e observa o ambiente novamente.");
-        }
-    }
-}
-
-**RepositorioProgresso.cs**
-namespace SombrasDaVerdade;
-
-
-// Persistência simples em arquivo texto: guarda quantas partidas foram
-// concluídas e o menor número de dicas usadas em uma partida (recorde).
-public class RepositorioProgresso
-{
-    private const string NOME_ARQUIVO = "progresso.txt";
-    private readonly string caminho;
-
-
-    public int PartidasConcluidas { get; private set; }
-
-
-    // -1 significa "ainda sem recorde"
-    public int MenorQuantidadeDeDicas { get; private set; }
-
-
-    public RepositorioProgresso()
-    {
-        caminho = Path.Combine(AppContext.BaseDirectory, NOME_ARQUIVO);
-        PartidasConcluidas = 0;
-        MenorQuantidadeDeDicas = -1;
-    }
-
-
-    public bool ExisteRegistro()
-    {
-        return PartidasConcluidas > 0;
-    }
-
-
-    // Lê o arquivo. Se não existir (primeira execução) ou estiver inválido,
-    // mantém os valores iniciais.
-    public void Carregar()
-    {
-        PartidasConcluidas = 0;
-        MenorQuantidadeDeDicas = -1;
-
-
-        if (!File.Exists(caminho))
-        {
-            return;
-        }
-
-
-        try
-        {
-            string[] linhas = File.ReadAllLines(caminho);
-
-
-            if (linhas.Length >= 2 &&
-                int.TryParse(linhas[0], out int partidas) &&
-                int.TryParse(linhas[1], out int menorDicas) &&
-                partidas >= 0)
-            {
-                PartidasConcluidas = partidas;
-                MenorQuantidadeDeDicas = menorDicas;
-            }
-            else
-            {
-                Console.WriteLine("Arquivo de progresso inválido. Ele será recriado ao fim da partida.");
-            }
-        }
-        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
-        {
-            Console.WriteLine("Não foi possível ler o progresso salvo.");
-        }
-    }
-
-
-    public void RegistrarPartida(int dicasUsadas)
-    {
-        PartidasConcluidas++;
-
-
-        if (MenorQuantidadeDeDicas < 0 || dicasUsadas < MenorQuantidadeDeDicas)
-        {
-            MenorQuantidadeDeDicas = dicasUsadas;
-        }
-    }
-
-
-    public void Salvar()
-    {
-        try
-        {
-            File.WriteAllLines(caminho, new[]
-            {
-                PartidasConcluidas.ToString(),
-                MenorQuantidadeDeDicas.ToString()
-            });
-        }
-        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
-        {
-            Console.WriteLine("Não foi possível salvar o progresso.");
-        }
-    }
-}
-
-**Jogo.cs**
-namespace SombrasDaVerdade;
-
-
-// Organiza o fluxo geral da partida: monta cada ambiente e executa as fases em ordem.
-public class Jogo
-{
-    private EstadoDoJogo estado;
-    private RepositorioProgresso progresso;
-
-
-    public void Iniciar()
-    {
-        estado = new EstadoDoJogo();
-        progresso = new RepositorioProgresso();
-        progresso.Carregar();
-        MostrarProgressoAnterior();
-
-
-        CriarQuarto();
-
-
-        TransicaoQuartoSalaEstudos();
-
-
-        CriarSalaEstudos();
-
-
-        ConfrontoFinal();
-
-
-        Vitoria();
-    }
-
-
-    private void MostrarProgressoAnterior()
-    {
-        if (!progresso.ExisteRegistro())
-        {
-            Console.WriteLine("Nenhum progresso salvo. Esta é a sua primeira partida.");
-            return;
-        }
-
-
-        Console.WriteLine($"Partidas concluídas: {progresso.PartidasConcluidas}");
-        Console.WriteLine($"Menor número de dicas em uma partida: {progresso.MenorQuantidadeDeDicas}");
-    }
-
-
-    private void CriarQuarto()
-    {
-        var fantasmaQuarto = new Fantasma(
-            nome: "Ovis",
-            narrativa: "Olá pequeno investigador, te prendi nesse quarto até você me ajudar a resolver esse mistério."
-        );
-
-
-        var puzzleTelefone = new Puzzle(
-            nome: "Puzzle telefone",
-            instrucao: "Você examina o telefone e tenta ligar para a família da Ovis [Teclado numérico liberado].",
-            resposta: "2115",
-            dica: "Horário escondido nos objetos da sala."
-        );
-
-
-        var puzzleEstante = new Puzzle(
-            nome: "Puzzle estante",
-            instrucao: "3 Livros chamam sua atenção:\nAusência Sem Explicação\nDe Portas Fechadas\nLuz no Fim do Corredor",
-            resposta: "Sombra",
-            dica: "Iniciais dos livros formam uma frase com um significado."
-        );
-
-
-        var objetosDecorativos = new[]
-        {
-            new ObjetoDecorativo("Papel", "Pedaço de papel escrito: Garota desaparecida."),
-            new ObjetoDecorativo("Diário", "Hoje as 21h15 meus pais disseram que vão me levar para jantar."),
-            new ObjetoDecorativo("Telefone", "Telefone discável", puzzleTelefone),
-            new ObjetoDecorativo("Estante", "Estante de livros", puzzleEstante)
-        };
-
-
-        var quarto = new Ambiente(
-            nome: "Quarto",
-            nomeDaChave: "Chave do Quarto",
-            fantasma: fantasmaQuarto,
-            puzzles: new[] { puzzleTelefone, puzzleEstante },
-            objetosDecorativos: objetosDecorativos
-        );
-
-
-        var fluxoQuarto = new FluxoAmbiente(quarto, estado);
-
-
-        fluxoQuarto.IniciarDialogo();
-        fluxoQuarto.Interagir();
-    }
-
-
-    private void TransicaoQuartoSalaEstudos()
-    {
-        estado.EstadoAtual = EstadoPartida.Transicao;
-        estado.AvancarAmbiente();
-        Console.WriteLine($"\n-- Você destranca a porta, e ao abrir você se depara com uma sala de estudos  --\n");
-    }
-
-
-    private void CriarSalaEstudos()
-    {
-        var fantasmaSala = new Fantasma(
-            nome: "Mefis",
-            narrativa: "Hmm um investigador, você até que pode me ser útil...\nMe diga investigador, qual horário que eu bati as botas?"
-        );
-
-
-        const string relogioAscii = """
-                      . . . 12. . .                  
-                  11.               . 1           
-                .                       .         
-              .                           .       
-            .                               .     
-          10                                  2   
-          .                             M M   .   
-        .         H                   M         . 
-        .           H H           M M           . 
-        .               H       M               . 
-        9                 H   M                 3 
-        .                                       . 
-        .                                       . 
-        .                                       . 
-          .                                   .   
-          8                                   4   
-            .                               .     
-              .                           .       
-                .                       .         
-                  7 .       s       . 5           
-                      . . . 6 . . .               
-    """;
-
-
-        var puzzleRelogio = new Puzzle(
-            nome: "Puzzle relógio",
-            instrucao: "O relógio parece estar parado há muito tempo, um ponteiro está quase caindo, e o outro parece estar preso no número.\n" + relogioAscii,
-            resposta: "1010",
-            dica: "Horário do relógio analógico."
-        );
-
-
-        var objetosDecorativos = new[]
-        {
-            new ObjetoDecorativo("Relógio", "Relógio de pêndulo antigo e quebrado, encostado no canto da sala.", puzzleRelogio)
-        };
-
-
-        var sala = new Ambiente(
-            nome: "Sala de Estudos",
-            nomeDaChave: "Chave da Sala de Estudos",
-            fantasma: fantasmaSala,
-            puzzles: new[] { puzzleRelogio },
-            objetosDecorativos: objetosDecorativos
-        );
-
-
-        var fluxoSala = new FluxoAmbiente(sala, estado);
-
-
-        fluxoSala.IniciarDialogo();
-        fluxoSala.Interagir();
-    }
-
-
-    private void ConfrontoFinal()
-    {
-        estado.EstadoAtual = EstadoPartida.ConfrontoFinal;
-        Console.WriteLine("");
-        Console.WriteLine("""
-            Você destranca a porta e, ao abri-la, se depara com um homem de roupas rasgadas e mãos sujas de algo que você só consegue descrever como terra e sangue.
-            Seus olhos se encontram na luz baixa, e o próximo movimento dele foi tão difícil de enxergar que as mãos na sua garganta surgiram antes que você pudesse reagir.
-            Mesmo assim algo dentro de você percebeu, seu instinto, antes mesmo do que seu cérebro cansado pudesse pensar em qualquer coisa, suas mãos já agarravam os braços dele.
-            Lançando contra a mesa os dois caem no chão, mas você prevalece, e o esgana por o que parece uma eternidade, até sair vitorioso.        
-        """);
-    }
-
-
-    private void Vitoria()
-    {
-        estado.EstadoAtual = EstadoPartida.Fim;
-        Console.WriteLine("\nObrigado por jogar!");
-        Console.WriteLine("-----------------");
-        Console.WriteLine("-- FIM DA DEMO --");
-        Console.WriteLine("-----------------\n");
-
-
-        // Persistência: grava a partida concluída e o recorde de dicas
-        progresso.RegistrarPartida(estado.DicasUsadas);
-        progresso.Salvar();
-        Console.WriteLine($"Dicas usadas nesta partida: {estado.DicasUsadas}");
-        Console.WriteLine($"Partidas concluídas: {progresso.PartidasConcluidas} | Menor nº de dicas: {progresso.MenorQuantidadeDeDicas}");
-    }
-}
-
-****4. Diagramas**
-
-**4.1 Fluxograma do ciclo do jogo****
-O fluxograma mostra o loop de um ambiente (objetos → puzzle → resposta → dica) e a decisão de avançar. Ele corresponde a FluxoAmbiente.Interagir/ExaminarObjetos, Puzzle.ResolverPuzzle e à sequência de Jogo.Iniciar.
-Fluxograma Principal: Representa a sequência de execução de Jogo.Iniciar() e a progressão entre os ambientes
-
-Mermaid: [fluxogramaprincipal.md](https://drive.google.com/drive/folders/1tUReOp8alRPA1C8axd8NMRm3cUmLyduj?usp=drive_link)
-
-Fluxograma do ciclo de interação e resolução dos puzzles: Fluxo mais detalhado, baseado nos métodos FluxoAmbiente.Interagir(), ExaminarObjetos() e Puzzle.ResolverPuzzle(). 
-Mermaid: [fluxogramaciclo.md](https://drive.google.com/drive/folders/1tUReOp8alRPA1C8axd8NMRm3cUmLyduj?usp=drive_link)
-
-**4.2 Diagrama de classes**
-Jogo monta o jogo e delega cada ambiente a um FluxoAmbiente. O fluxo lê as regras pelos objetos de dados (Ambiente, Puzzle) e altera o estado apenas pelos métodos de EstadoDoJogo. RepositorioProgresso é independente do resto das regras.
-Mermaid:[ diagramaclasses.md](https://drive.google.com/drive/folders/1tUReOp8alRPA1C8axd8NMRm3cUmLyduj?usp=drive_link)
-
-**5. Verificação**
+- .NET SDK 8.0, para o projeto configurado com net8.0;
+- Windows, macOS ou Linux;
+- terminal com suporte a UTF-8;
+- nenhuma dependência externa: o jogo utiliza a biblioteca padrão do .NET.
+Execução
+1. Baixe ou clone o repositório e abra a pasta do projeto.
+2. Abra um terminal na pasta que contém o arquivo .csproj.
+3. Compile o projeto:
+   dotnet build
+4. Execute o jogo:
+   dotnet run
+O programa configura Console.OutputEncoding para UTF-8. Caso caracteres acentuados sejam exibidos incorretamente, verifique a configuração de codificação do terminal utilizado.
+8. Verificação da implementação
+Foram descritos três casos de verificação para conferir o fluxo e as regras implementadas. São verificações manuais por entradas no console, não testes automatizados.
 Caso V1 — Percurso completo do início ao desfecho
-Situação inicial: partida nova; sem progresso.txt.
-Ação (entradas em ordem): 3, s, 2115, 3, s, Sombra, 1, s, 1010.
-Esperado:
-Ovis fala; menu lista Papel, Diário, Telefone, Estante.
-3 + s + 2115 → "Resposta correta."; o Telefone some do menu.
-3 (agora Estante) + s + Sombra → "Resposta correta."; aparece "Chave do Quarto foi coletada".
-Transição para a Sala de Estudos; Mefis fala; menu lista só o Relógio.
-1 + s + 1010 → "Resposta correta."; "Chave da Sala de Estudos foi coletada".
-Confronto final, "FIM DA DEMO" e resumo de partidas/dicas.
+Situação inicial: partida nova, sem arquivo progresso.txt.
 
-**Limitações conhecidas**
-A versão entregue tem 2 ambientes (Quarto e Sala de Estudos), 2 fantasmas (Ovis e Mefis) e 3 puzzles (telefone e estante no Quarto; relógio na Sala de Estudos). A lógica é genérica e aceitaria mais ambientes, mas ampliar o jogo está fora do escopo desta entrega. 
-A sequência dos ambientes está escrita diretamente em Jogo.Iniciar(); ainda não há um laço que percorra uma lista de ambientes.
-Roteiro e diálogos dos fantasmas são provisórios; a escolha nos diálogos (NPCs complexos) está fora do escopo.
-Não há save/load no meio da partida; só se grava o resultado ao final.
-Não há sistema de sanidade, derrota nem tempo; o jogo só termina com a narrativa.
-Cada puzzle tem uma única dica.
-progresso.txt fica na pasta do executável (bin/); apagar a pasta bin apaga o progresso.
-A comparação de respostas ignora o caractere h (para aceitar 21h15), o que vale também para respostas de texto com essa letra.
-Entrada e saída dependem de terminal com UTF-8.
+Entradas, em ordem: 3, s, 2115, 3, s, Sombra, 1, s, 1010.
 
-**6. Autoria e uso de IA generativa**
-Projeto desenvolvido pelo grupo (Izadora Maria Vitoretti Augusto e Maria Eduarda Nabarro Lima), com base no jogo Sombras da Verdade (Projeto 2, 2025.2). O conceito, a lógica, as regras, estados e o código em C# foram escritos e testados pelo grupo.
-Uso de IA generativa declarado: correção ortográfica, verificação de erros nos códigos e nos sistemas lógicos e, nesta entrega, apoio na organização da documentação (README, diagramas e casos de verificação) e na revisão do código, incluindo a sugestão da classe de persistência e dos ajustes de dica e encapsulamento. Todo o código foi revisado e testado pelo grupo em seus devidos computadores.
+Resultado esperado: Ovis apresenta a narrativa; o jogador resolve os puzzles do Quarto; a chave é coletada; ocorre a transição para a Sala de Estudos; Mefis apresenta a etapa seguinte; o puzzle do relógio é resolvido; a segunda chave é coletada; e o jogo apresenta o confronto final, a mensagem FIM DA DEMO e o resumo de partidas e dicas.
+Caso V2 — Entrada inválida e ação bloqueada
+Verifica se entradas inválidas no menu, resposta vazia e recusa de um puzzle não alteram indevidamente o estado da partida. Também verifica a oferta de dica após três respostas incorretas: ao recusar a dica, ela não é exibida nem contabilizada; em uma tentativa incorreta posterior, a oferta pode aparecer novamente. Quando aceita, a dica é exibida e o contador de dicas utilizadas aumenta.
+Caso V3 — Persistência entre execuções
+Verifica a criação do progresso.txt ao concluir a primeira partida, a leitura dos dados na execução seguinte e a atualização do recorde de dicas. Também verifica o comportamento diante de um arquivo com conteúdo inválido: o jogo apresenta um aviso, continua e grava um novo registro ao final da partida.
+9. Ajustes realizados da M2 para a M3
+- Associação opcional de puzzles aos objetos do cenário por meio de ObjetoDecorativo.Puzzle.
+- Separação da interação de cada ambiente na classe FluxoAmbiente.
+- Validação de entradas inválidas no menu e de respostas vazias.
+- Oferta de dicas após três erros, com contabilização apenas quando o jogador aceita.
+- Inclusão da persistência de partidas concluídas e do recorde de dicas em progresso.txt.
+- Inclusão de ConfrontoFinal e Fim na enumeração oficial de estados da partida.
+- Remoção da constante fixa de quantidade de puzzles por ambiente. Cada ambiente verifica a conclusão usando TodosPuzzlesResolvidos(), permitindo quantidades diferentes de enigmas.
+10. Limitações conhecidas
+- A versão entregue contém somente dois ambientes, dois fantasmas e três puzzles. A lógica permite organizar ambientes com quantidades diferentes de puzzles, mas a ampliação do conteúdo não faz parte do escopo desta entrega.
+- A sequência dos ambientes está definida diretamente em Jogo.Iniciar(); ainda não existe um laço que percorra uma lista de ambientes.
+- O roteiro e os diálogos dos fantasmas são provisórios. Escolhas complexas de diálogo e NPCs com interações ramificadas não fazem parte desta versão.
+- Não há salvamento ou carregamento durante a partida; apenas os resultados são registrados ao final.
+- Não há sistema de sanidade, tempo ou derrota. A partida termina conforme o fluxo narrativo.
+- Cada puzzle possui uma única dica.
+- A normalização das respostas remove o caractere h de qualquer entrada. Isso permite aceitar horários como 21h15, mas também pode afetar respostas textuais que contenham essa letra.
+- O arquivo progresso.txt fica na pasta de saída do executável. Apagar essa pasta também remove o arquivo de progresso.
+- A entrada e a saída de texto dependem de um terminal configurado para UTF-8.
+11. Autoria e uso de IA generativa
+Projeto desenvolvido por Izadora Maria Vitoretti Augusto e Maria Eduarda Nabarro Lima, com base no jogo Sombras da Verdade (Projeto 2, 2025.2).
 
-**Referências**
-The 7th Guest — estrutura geral (puzzles, fantasmas, casa assombrada). https://openlibrary.org/works/OL1965719W/The_7th_guest
-The Room — observação e manipulação de objetos e resolução de enigmas. https://store.steampowered.com/app/288160/The_Room/?l=brazilian
-Layers of Fear — ambientação, iluminação dramática e objetos como pontos de revelação da história. https://store.steampowered.com/app/1946700/Layers_of_Fear/?l=english
-Martha is Dead — investigação narrativa e construção do mistério central. https://wiredproductions.com/games/martha-is-dead/
-
-
+O conceito, a lógica, as regras, os estados e o código em C# foram elaborados e testados pelo grupo. O uso de IA generativa foi declarado para correção ortográfica, verificação de erros nos códigos e nos sistemas lógicos, apoio à organização da documentação (README, diagramas e casos de verificação) e revisão do código, incluindo sugestões relacionadas à classe de persistência, ao sistema de dicas e ao encapsulamento. Todo o código foi revisado e testado pelo grupo.
+12. Referências
+- The 7th Guest — referência de estrutura geral, puzzles, fantasmas e casa assombrada. Open Library
+- The Room — referência de observação e manipulação de objetos e resolução de enigmas. Steam
+- Layers of Fear — referência de ambientação, iluminação dramática e uso de objetos como pontos de revelação da história. Steam
+- Martha is Dead — referência de investigação narrativa e construção do mistério central. Wired Productions
+- Projeto-base da disciplina — Jogo Textual | Lógica de Programação. Documentação do professor
