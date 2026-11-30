@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <RootNamespace>SombrasDaVerdade</RootNamespace>
+  </PropertyGroup>
+
+  <!-- JogoCompleto.cs é só referência para leitura: não entra na build -->
+  <ItemGroup>
+    <Compile Remove="JogoCompleto.cs" />
+    <None Include="JogoCompleto.cs" />
+  </ItemGroup>
+
+</Project>
